@@ -8,6 +8,8 @@ import { BlogSeriesSidebar } from "@/components/blog/blog-series-sidebar";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { PixelCard } from "@/components/ui/pixel-card";
+import { createPersonJsonLd, JsonLd } from "@/components/seo/json-ld";
+import { defaultShareImage, feedAlternateTypes } from "@/lib/site/share";
 import { getPostBySlug, getPublishedPostListItems } from "@/lib/blog";
 import { getBlogArticlePath } from "@/lib/blog/slug";
 import { getPublishedProjects } from "@/lib/projects/meta";
@@ -51,6 +53,7 @@ export async function generateMetadata({
     description: post.summary,
     alternates: {
       canonical: articlePath,
+      types: feedAlternateTypes,
     },
     openGraph: {
       title: post.title,
@@ -59,7 +62,13 @@ export async function generateMetadata({
       url: new URL(articlePath, `${siteSettings.siteUrl}/`).toString(),
       publishedTime: post.date,
       tags: post.tags,
-      images: post.coverImage ? [post.coverImage] : undefined,
+      images: post.coverImage ? [post.coverImage] : [defaultShareImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.summary,
+      images: post.coverImage ? [post.coverImage] : [defaultShareImage],
     },
   };
 }
@@ -97,8 +106,24 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     title: post.title,
   };
 
+  const articleUrl = `${siteSettings.siteUrl}${getBlogArticlePath(post.slug)}`;
+
   return (
     <Section>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          author: createPersonJsonLd(siteSettings),
+          datePublished: post.date,
+          description: post.summary,
+          headline: post.title,
+          inLanguage: "zh-TW",
+          keywords: post.tags,
+          mainEntityOfPage: articleUrl,
+          url: articleUrl,
+        }}
+      />
       <Container>
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">

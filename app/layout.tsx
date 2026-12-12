@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { RouteImagePreloader } from "@/components/performance/route-image-preloader";
 import { MermaidRenderer } from "@/components/blog/mermaid-renderer";
 import { getSiteSettings } from "@/lib/site/settings";
+import { feedAlternateTypes } from "@/lib/site/share";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import "./workspaces.css";
@@ -40,6 +41,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: siteProfile.positioning,
     applicationName: siteProfile.brandName,
+    alternates: {
+      types: feedAlternateTypes,
+    },
     keywords: [
       "Software Engineer",
       "Next.js",

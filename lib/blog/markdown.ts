@@ -23,10 +23,29 @@ type MarkdownNode = {
   value?: unknown;
 };
 
+type ArticleLinkCardData = {
+  date: string;
+  href: string;
+  series?: string;
+  summary: string;
+  title: string;
+};
+
 type MarkdownToHtmlOptions = {
+  resolveArticleLink?: (href: string) => Promise<ArticleLinkCardData | null>;
   resolveAssetUrl?: (assetPath: string) => Promise<string> | string;
   slug?: string;
 };
+
+// Imported lazily: article-links reads the post list, and posts.ts imports this module.
+async function resolvePublishedArticleLink(href: string) {
+  try {
+    const { resolveArticleLinkCard } = await import("@/lib/blog/article-links");
+    return await resolveArticleLinkCard(href);
+  } catch {
+    return null;
+  }
+}
 
 const sanitizeSchema = {
   ...defaultSchema,
@@ -636,6 +655,35 @@ const embedStandaloneMp4Links = (
   });
 };
 
+const textElement = (tagName: string, className: string, value: string) => ({
+  children: [{ type: "text", value }],
+  properties: { className: [className] },
+  tagName,
+  type: "element",
+});
+
+const embedStandaloneArticleLinks = (
+  resolveArticleLink: (href: string) => Promise<ArticleLinkCardData | null>,
+) => () => async (tree: unknown) => {
+  await visitMarkdownNodesAsync(tree, async (node) => {
+    if (node.type !== "element" || node.tagName !== "p") return;
+    const linkUrl = getSingleLinkUrl(node); if (!linkUrl) return;
+    const card = await resolveArticleLink(linkUrl); if (!card) return;
+    const eyebrow = [card.series, card.date].filter(Boolean).join(" · ");
+    node.tagName = "div"; node.properties = { className: ["article-link-card"] };
+    node.children = [{
+      children: [
+        ...(eyebrow ? [textElement("span", "article-link-card__eyebrow", eyebrow)] : []),
+        textElement("strong", "article-link-card__title", card.title),
+        textElement("span", "article-link-card__summary", card.summary),
+      ],
+      properties: { href: card.href },
+      tagName: "a",
+      type: "element",
+    }];
+  });
+};
+
 export async function markdownToHtml(
   markdown: string,
   options: MarkdownToHtmlOptions = {},
@@ -662,6 +710,7 @@ export async function markdownToHtml(
     .use(enhanceSizedImages)
     .use(embedStandaloneYouTubeLinks)
     .use(embedStandaloneMp4Links(resolveAssetUrl))
+    .use(embedStandaloneArticleLinks(options.resolveArticleLink ?? resolvePublishedArticleLink))
     .use(rehypeKatex)
     .use(rehypeStringify)
     .process(markdown);

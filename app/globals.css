@@ -1583,6 +1583,52 @@ a {
   object-fit: contain;
 }
 
+.prose-content .article-link-card {
+  margin: 1.5rem 0;
+}
+
+.prose-content .article-link-card a {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--control-border);
+  border-left: 3px solid var(--accent-strong);
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.prose-content .article-link-card a:hover,
+.prose-content .article-link-card a:focus-visible {
+  border-color: var(--border-strong);
+  border-left-color: var(--accent-strong);
+  box-shadow: 0 0 18px rgba(199, 150, 88, 0.14);
+}
+
+.prose-content .article-link-card__eyebrow {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.prose-content .article-link-card__title {
+  color: var(--foreground);
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+.prose-content .article-link-card__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .prose-content .mermaid-diagram {
   margin: 1.75rem 0;
   padding: 1rem;

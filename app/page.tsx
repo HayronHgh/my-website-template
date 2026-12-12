@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { DashboardSection } from "@/components/home/dashboard-section";
 import { HeroSection } from "@/components/home/hero-section";
+import { createPersonJsonLd, JsonLd } from "@/components/seo/json-ld";
+import { feedAlternateTypes } from "@/lib/site/share";
 import { getPublishedProjects } from "@/lib/projects/meta";
 import { getSiteSettings } from "@/lib/site/settings";
 import { getPublishedPostListItems } from "@/lib/blog/posts";
@@ -17,6 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: pages.home.metadata.title,
     description: pages.home.metadata.description,
+    alternates: {
+      canonical: "/",
+      types: feedAlternateTypes,
+    },
   };
 }
 
@@ -28,8 +34,27 @@ export default async function Home() {
     getSiteSettings(),
   ]);
 
+  const { siteProfile, siteUrl } = siteSettings;
+
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": `${siteUrl}/#website`,
+              description: siteProfile.positioning,
+              inLanguage: "zh-TW",
+              name: siteProfile.brandName,
+              publisher: { "@id": `${siteUrl}/#person` },
+              url: `${siteUrl}/`,
+            },
+            createPersonJsonLd(siteSettings),
+          ],
+        }}
+      />
       <HeroSection
         actions={siteSettings.pages.home.heroActions}
         homePageData={siteSettings.homePageData}
